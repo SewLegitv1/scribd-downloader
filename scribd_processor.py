@@ -6,6 +6,7 @@ Xử lý logic tải và chuyển đổi Scribd documents thành PDF
 from selenium.webdriver.common.by import By
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException, NoSuchElementException
@@ -104,14 +105,24 @@ class ScribdProcessor:
             return False
     
     def setup_chrome_driver(self):
-        """Thiết lập Chrome WebDriver - Tối ưu tốc độ"""
+        """Thiết lập Chrome WebDriver - Hỗ trợ cả local và server (Render, Heroku, etc.)"""
         options = Options()
+        
+        # Options cơ bản
         options.add_argument('--headless')
         options.add_argument('--disable-gpu')
-        options.add_argument('--no-sandbox')
-        options.add_argument('--disable-dev-shm-usage')
+        options.add_argument('--no-sandbox')  # Quan trọng cho server
+        options.add_argument('--disable-dev-shm-usage')  # Quan trọng cho server
         options.add_argument('--window-size=1920,1080')
         options.add_argument('--disable-blink-features=AutomationControlled')
+        
+        # Options cho server/cloud (Render, Heroku, Railway, etc.)
+        options.add_argument('--disable-software-rasterizer')
+        options.add_argument('--disable-setuid-sandbox')
+        options.add_argument('--disable-web-security')
+        options.add_argument('--disable-features=IsolateOrigins,site-per-process')
+        options.add_argument('--disable-site-isolation-trials')
+        options.add_argument('--single-process')  # Quan trọng cho server có ít RAM
         
         # Tối ưu tốc độ tải trang
         options.add_argument('--disable-plugins')
@@ -129,8 +140,76 @@ class ScribdProcessor:
             'profile.default_content_settings.popups': 0,
         }
         options.add_experimental_option('prefs', prefs)
+        options.add_experimental_option('excludeSwitches', ['enable-logging'])
+        options.add_experimental_option('useAutomationExtension', False)
         
-        return webdriver.Chrome(options=options)
+        # Tìm Chrome binary trên server
+        # Render thường có Chrome ở các đường dẫn này
+        chrome_binary_paths = [
+            '/usr/bin/google-chrome',
+            '/usr/bin/google-chrome-stable',
+            '/usr/bin/chromium',
+            '/usr/bin/chromium-browser',
+            '/usr/bin/chromium-chromedriver',
+            '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',  # Mac
+            'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',  # Windows
+            'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',  # Windows 32-bit
+        ]
+        
+        # Kiểm tra environment variable trước
+        chrome_binary = os.environ.get('GOOGLE_CHROME_BIN') or os.environ.get('CHROME_BIN')
+        
+        # Nếu không có trong env, tìm trong các đường dẫn phổ biến
+        if not chrome_binary:
+            for path in chrome_binary_paths:
+                if os.path.exists(path):
+                    chrome_binary = path
+                    break
+        
+        # Set binary location nếu tìm thấy
+        if chrome_binary:
+            options.binary_location = chrome_binary
+        
+        # Tìm ChromeDriver
+        chromedriver_paths = [
+            '/usr/bin/chromedriver',
+            '/usr/local/bin/chromedriver',
+            '/usr/lib/chromium-browser/chromedriver',
+            os.environ.get('CHROMEDRIVER_PATH'),
+        ]
+        
+        chromedriver_path = None
+        for path in chromedriver_paths:
+            if path and os.path.exists(path):
+                chromedriver_path = path
+                break
+        
+        # Khởi tạo driver
+        try:
+            if chromedriver_path:
+                # Sử dụng ChromeDriver tìm thấy
+                service = Service(chromedriver_path)
+                driver = webdriver.Chrome(service=service, options=options)
+            else:
+                # Thử dùng ChromeDriver trong PATH hoặc tự động tải
+                try:
+                    # Thử với service rỗng (dùng ChromeDriver trong PATH)
+                    service = Service()
+                    driver = webdriver.Chrome(service=service, options=options)
+                except Exception:
+                    # Fallback: không dùng service (Selenium sẽ tự tìm)
+                    driver = webdriver.Chrome(options=options)
+            
+            return driver
+            
+        except Exception as e:
+            error_msg = f"Không thể khởi động Chrome: {str(e)}"
+            if chrome_binary:
+                error_msg += f"\nChrome binary: {chrome_binary}"
+            if chromedriver_path:
+                error_msg += f"\nChromeDriver: {chromedriver_path}"
+            error_msg += "\n\nĐảm bảo Chrome và ChromeDriver đã được cài đặt trên server."
+            raise Exception(error_msg)
     
     def process_scribd_url(self, url):
         """Xử lý URL Scribd và trả về PDF"""

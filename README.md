@@ -93,7 +93,26 @@ git push -u origin main
 
 ## 🌐 Deploy lên các Platform
 
-### Option 1: Deploy lên Heroku
+### Option 1: Deploy lên Render (Khuyến nghị - Miễn phí)
+
+**📖 Xem hướng dẫn chi tiết:** `HUONG_DAN_RENDER.md`
+
+**Tóm tắt nhanh:**
+
+1. Truy cập [Render](https://render.com) và đăng ký bằng GitHub
+2. Click **"New"** → **"Web Service"**
+3. Kết nối repository GitHub của bạn
+4. Cấu hình:
+   - **Build Command**: 
+     ```bash
+     pip install -r requirements.txt && apt-get update && apt-get install -y google-chrome-stable chromium-chromedriver
+     ```
+   - **Start Command**: `python app.py`
+5. Click **"Create Web Service"** và chờ deploy (5-10 phút)
+
+**⚠️ Lưu ý quan trọng:** Render không có Chrome sẵn, nên cần cài trong build command. Code đã được tối ưu để tự động tìm Chrome trên server.
+
+### Option 2: Deploy lên Heroku
 
 1. **Cài đặt Heroku CLI**: [https://devcenter.heroku.com/articles/heroku-cli](https://devcenter.heroku.com/articles/heroku-cli)
 
@@ -117,17 +136,23 @@ heroku login
 heroku create your-app-name
 ```
 
-6. **Deploy**:
+6. **Thêm buildpacks cho Chrome** (quan trọng):
+```bash
+heroku buildpacks:add --index 1 heroku/google-chrome
+heroku buildpacks:add --index 2 heroku/chromedriver
+```
+
+7. **Deploy**:
 ```bash
 git push heroku main
 ```
 
-7. **Mở app**:
+8. **Mở app**:
 ```bash
 heroku open
 ```
 
-### Option 2: Deploy lên Render
+### Option 3: Deploy lên Render
 
 1. Truy cập [Render](https://render.com)
 2. Đăng ký/Đăng nhập
@@ -146,7 +171,8 @@ heroku open
 2. Đăng ký/Đăng nhập bằng GitHub
 3. Click "New Project" → "Deploy from GitHub repo"
 4. Chọn repository
-5. Railway sẽ tự động detect và deploy
+5. Thêm build command để cài Chrome (tương tự Render)
+6. Railway sẽ tự động detect và deploy
 
 ### Option 4: Deploy lên VPS/Server
 
