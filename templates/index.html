@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scribd Downloader - PDF Exporter By Bùi Huy Trung</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="title">
+                <span class="icon">📚</span>
+                Scribd Downloader
+            </h1>
+            <p class="subtitle">Tải và chuyển đổi tài liệu Scribd thành PDF Bởi Bùi Huy Trung</p>
+        </header>
+
+        <main class="main-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Nhập liên kết Scribd</h2>
+                    <p>Dán URL của tài liệu Scribd bạn muốn tải xuống</p>
+                </div>
+
+                <form id="downloadForm" class="form">
+                    <div class="input-group">
+                        <label for="urlInput">URL Scribd</label>
+                        <input 
+                            type="url" 
+                            id="urlInput" 
+                            name="url" 
+                            placeholder="https://www.scribd.com/document/..." 
+                            required
+                            autocomplete="off"
+                        >
+                        <small class="help-text">Ví dụ: https://www.scribd.com/document/123456789/...</small>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="btn btn-primary">
+                        <span class="btn-text">Tải PDF</span>
+                        <span class="btn-loader" style="display: none;">
+                            <span class="spinner"></span>
+                            Đang xử lý...
+                        </span>
+                    </button>
+                </form>
+
+                <!-- Progress Section -->
+                <div id="progressSection" class="progress-section" style="display: none;">
+                    <div class="progress-header">
+                        <h3>Tiến trình xử lý</h3>
+                        <span id="progressPercent" class="progress-percent">0%</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div id="progressBar" class="progress-bar"></div>
+                    </div>
+                    <p id="progressMessage" class="progress-message">Đang khởi tạo...</p>
+                </div>
+
+                <!-- Result Section -->
+                <div id="resultSection" class="result-section" style="display: none;">
+                    <div class="result-success">
+                        <div class="result-icon">✓</div>
+                        <h3>Tải PDF thành công!</h3>
+                        <div class="result-info">
+                            <p><strong>Tên file:</strong> <span id="resultFilename"></span></p>
+                            <p><strong>Kích thước:</strong> <span id="resultSize"></span> KB</p>
+                        </div>
+                        <button id="downloadBtn" class="btn btn-success">Tải xuống PDF</button>
+                    </div>
+                </div>
+
+                <!-- Error Section -->
+                <div id="errorSection" class="error-section" style="display: none;">
+                    <div class="error-content">
+                        <div class="error-icon">✗</div>
+                        <h3>Đã xảy ra lỗi</h3>
+                        <p id="errorMessage"></p>
+                        <button onclick="resetForm()" class="btn btn-secondary">Thử lại</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>📋 Hướng dẫn sử dụng</h3>
+                <ol>
+                    <li>Copy URL của tài liệu Scribd bạn muốn tải</li>
+                    <li>Dán URL vào ô nhập liệu phía trên</li>
+                    <li>Nhấn nút "Tải PDF" và chờ quá trình xử lý</li>
+                    <li>Tải file PDF về máy khi hoàn tất</li>
+                </ol>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>© 2024 Scribd Downloader - Made By Bùi Huy Trung</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
+
